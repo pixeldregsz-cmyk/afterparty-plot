@@ -1,47 +1,155 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>The Door Plot — Ariadne & Cipher</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#070b18;color:#fff7e6;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
-#wrap{position:relative;width:min(100vw,calc(100dvh*.8));height:min(100dvh,125vw);margin:auto;overflow:hidden;background:#0a1020}
-#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shade{position:absolute;inset:0;background:linear-gradient(#05081466,transparent 22%,transparent 72%,#050814aa);pointer-events:none}
-header{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;z-index:5;text-shadow:0 2px 12px #000}
-h1{font-size:clamp(22px,6vw,34px);margin:0;letter-spacing:.04em}header p{margin:2px 0;font-style:italic;color:#ffd98a;font-size:13px}
-#hud{background:#0b1022cc;border:1px solid #f2b84b88;border-radius:999px;padding:8px 12px;font-size:14px;white-space:nowrap}
-.sprite{position:absolute;z-index:4;filter:drop-shadow(0 10px 10px #000c);transition:left 1.1s ease,top 1.1s ease;pointer-events:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#04060f;color:#fff7e6;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+#wrap{position:relative;width:min(100vw,calc(100dvh*.8));height:min(100dvh,125vw);margin:auto;overflow:hidden;background:#0a1020;touch-action:none}
+/* --- depth layers: sky glow / painted plot / mist / foreground foliage --- */
+.layer{position:absolute;inset:-4%;width:108%;height:108%;pointer-events:none;will-change:transform}
+#sky{background:radial-gradient(60% 34% at 72% 6%,#2a3d75 0%,transparent 60%),radial-gradient(46% 26% at 18% 2%,#1c2c58 0%,transparent 65%),linear-gradient(#0a1230,#070b18 55%)}
+#bg{object-fit:cover;filter:saturate(1.08) contrast(1.05) brightness(1.02)}
+#warm{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.55;
+ background:radial-gradient(34% 22% at 50% 30%,#ffb52e55,transparent 70%),radial-gradient(26% 18% at 14% 30%,#ff9a2e44,transparent 70%),radial-gradient(30% 20% at 84% 42%,#ffb52e3d,transparent 70%),radial-gradient(24% 16% at 74% 66%,#2ee6c833,transparent 70%)}
+#cool{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.5;
+ background:linear-gradient(#16265c88,transparent 26%,transparent 74%,#050814cc),radial-gradient(120% 90% at 50% 42%,transparent 55%,#03050fcc 100%)}
+#mist{position:absolute;left:-20%;right:-20%;bottom:2%;height:30%;pointer-events:none;filter:blur(14px);opacity:.5;
+ background:radial-gradient(38% 60% at 24% 70%,#8fb4d855,transparent 70%),radial-gradient(42% 64% at 68% 78%,#7fa8cc4d,transparent 70%),radial-gradient(30% 50% at 90% 62%,#9cc0e044,transparent 70%);
+ animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(4%) translateY(-1.5%)}}
+#fg{object-fit:cover;object-position:50% 100%;clip-path:inset(76% 0 0 0);filter:blur(3px) brightness(.55) saturate(1.1);opacity:.92}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#grain{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.16;mix-blend-mode:overlay}
+header{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;z-index:5;text-shadow:0 2px 14px #000,0 0 34px #ffb52e55}
+h1{font-size:clamp(23px,6vw,35px);margin:0;letter-spacing:.05em;background:linear-gradient(#fff3cf,#f2b84b 58%,#9a5b00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px #000c)}
+header p{margin:2px 0;font-style:italic;color:#ffd98a;font-size:13px}
+#hud{z-index:5;border-radius:999px;padding:8px 13px;font-size:14px;white-space:nowrap;color:#ffe9bb;
+ border:1px solid #f2b84baa;box-shadow:inset 0 1px 0 #ffe9bb88,inset 0 -8px 14px #0009,0 6px 18px #000a,0 0 18px #f2b84b44;text-shadow:0 1px 3px #000}
+/* --- sprites with contact shadows --- */
+.shadow{position:absolute;z-index:3;width:15%;height:2.6%;border-radius:50%;pointer-events:none;
+ background:radial-gradient(50% 50% at 50% 50%,#000d 0%,#0007 55%,transparent 72%);filter:blur(2px);transition:left 1.1s ease,top 1.1s ease}
+.sprite{position:absolute;z-index:4;filter:drop-shadow(0 6px 8px #000b) saturate(1.05);transition:left 1.1s ease,top 1.1s ease;pointer-events:none;will-change:transform}
 #ariadne{width:17%;left:16%;top:50%}#cipher{width:15%;left:47%;top:50%;animation:bob 2.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-.tag{position:absolute;z-index:6;transform:translate(-50%,-50%);background:#0b1022d9;color:#ffe2a0;border:1px solid #f2b84b;border-radius:999px;padding:7px 10px;font:600 12px Georgia;box-shadow:0 0 18px #f2b84b66;cursor:pointer}
-.tag:active{transform:translate(-50%,-50%) scale(.94)}
-.drop{position:absolute;z-index:3;width:18px;height:24px;background:radial-gradient(circle at 35% 30%,#fff2b0,#f5a623 65%,#9a5b00);border-radius:50% 50% 60% 60%/65% 65% 40% 40%;box-shadow:0 0 16px #ffb52e;cursor:pointer;animation:bob 2s infinite}
-#card{position:absolute;left:12px;right:12px;bottom:12px;z-index:8;background:linear-gradient(160deg,#141b36f2,#0a0f24f2);border:1px solid #f2b84b99;border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px #000c}
-#card h2{margin:0 0 4px;font-size:20px;color:#ffd98a}#card p{margin:0;font-size:15px;line-height:1.45}
-#card a{display:inline-block;margin-top:10px;color:#0b1022;background:#f2b84b;padding:9px 14px;border-radius:999px;text-decoration:none;font-weight:700}
-#hint{position:absolute;bottom:calc(12px);right:16px;z-index:7;font-size:12px;color:#ffe9bb;text-shadow:0 2px 8px #000}
+.walking{animation:walkbob .34s ease-in-out 3}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1.2deg)}}
+@keyframes walkbob{50%{transform:translateY(-6px) rotate(1.4deg)}}
+/* --- wooden signs, not flat pills --- */
+.tag{position:absolute;z-index:6;transform:translate(-50%,-50%) rotate(var(--tilt,0deg));color:#ffe9bb;
+ border:1px solid #2a1607;outline:1px solid #f2b84b77;outline-offset:-3px;border-radius:7px;padding:8px 11px;
+ font:700 12px Georgia;letter-spacing:.02em;cursor:pointer;text-shadow:0 1px 3px #000,0 0 12px #ffb52e66;
+ box-shadow:inset 0 1px 0 #ffdf9e66,inset 0 -10px 16px #000a,inset 0 8px 12px #fff2,0 8px 18px #000b,0 0 20px #f2b84b40}
+.tag::before,.tag::after{content:'';position:absolute;top:3px;width:5px;height:5px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#ffe9bb,#b97e1e 60%,#5c3a05);box-shadow:0 1px 2px #000}
+.tag::before{left:4px}.tag::after{right:4px}
+.tag:active{transform:translate(-50%,-50%) scale(.93)}
+/* --- glossy honey drops with ripple --- */
+.drop{position:absolute;z-index:3;width:19px;height:25px;cursor:pointer;animation:bob 2s infinite;
+ background:radial-gradient(circle at 32% 24%,#fffbe8 0 12%,#ffe27a 26%,#f5a623 62%,#8a4d00 96%);
+ border-radius:50% 50% 62% 62%/68% 68% 38% 38%;
+ box-shadow:inset -3px -5px 7px #6b3600aa,inset 2px 3px 5px #fff9,0 0 18px #ffb52ecc,0 8px 10px #0009}
+.drop::after{content:'';position:absolute;left:50%;bottom:-9px;width:26px;height:8px;transform:translateX(-50%);
+ border:1.5px solid #7fe7ff88;border-radius:50%;animation:ripple 2.2s ease-out infinite}
+@keyframes ripple{0%{transform:translateX(-50%) scale(.55);opacity:.9}100%{transform:translateX(-50%) scale(1.25);opacity:0}}
+/* --- parchment-and-brass card --- */
+#card{position:absolute;left:12px;right:12px;bottom:10px;z-index:8;border-radius:16px;padding:12px 15px;color:#2e1c08;
+ border:1px solid #6b4510;outline:1px solid #f2b84b88;outline-offset:-4px;
+ box-shadow:inset 0 1px 0 #fff8,inset 0 -18px 30px #8a5a1e55,inset 0 14px 24px #fff6,0 20px 44px #000d,0 0 34px #ffb52e33}
+#card h2{margin:0 0 4px;font-size:20px;color:#5c3605;text-shadow:0 1px 0 #fff8}
+#card p{margin:0;font-size:14px;line-height:1.45}
+#card a{display:inline-block;margin-top:11px;color:#fff7e6;padding:9px 15px;border-radius:999px;text-decoration:none;font-weight:700;
+ border:1px solid #2a1607;box-shadow:inset 0 1px 0 #ffe9bb99,inset 0 -8px 14px #0008,0 6px 16px #0009;text-shadow:0 1px 3px #000}
 .pulse{animation:pulse 1s}@keyframes pulse{50%{filter:brightness(1.7) drop-shadow(0 0 22px #ffb52e)}}
+@media (prefers-reduced-motion:reduce){#mist,.drop,#cipher{animation:none}}
 </style></head><body><div id="wrap">
-<img id="bg" src="bg.jpg" alt="Painted honey-lit night plot with a door, validator tower, market stalls and DJ booth">
-<div class="shade"></div>
+<div id="sky" class="layer" data-depth="4"></div>
+<img id="bg" class="layer" data-depth="9" src="bg.jpg" alt="Painted honey-lit night plot with a door, validator tower, market stalls and DJ booth">
+<div id="warm"></div><div id="cool"></div>
+<canvas id="fx"></canvas>
+<div id="mist"></div>
+<img id="fg" class="layer" data-depth="22" src="bg.jpg" alt="" aria-hidden="true">
 <header><div><h1>The Door Plot</h1><p>Ariadne keeps the door. Cipher checks the receipts.</p></div><div id="hud">🍯 <span id="score">0</span>/6</div></header>
+<div class="shadow" id="shA" style="left:17%;top:70%"></div><div class="shadow" id="shC" style="left:48%;top:68%"></div>
 <img id="ariadne" class="sprite" src="ariadne.png" alt="Ariadne, doorman with key and logbook">
 <img id="cipher" class="sprite" src="cipher.png" alt="Cipher, bee validator with verdict scroll">
 <div id="spots"></div><div id="drops"></div>
-<div id="card"><h2>Welcome to the plot</h2><p>Tap a glowing sign to walk the plot. Tap honey drops to collect them. Every attraction here is a public fleet build — nothing personal, nothing unshared.</p></div>
+<div id="card"><h2>Welcome to the plot</h2><p>Tap a wooden sign to walk the plot. Tap honey drops to collect them. Drag to look around — the mist, lights and puddles are alive. Every attraction here is a public fleet build — nothing personal, nothing unshared.</p></div>
+<div id="grain"></div>
 </div>
 <script>
+/* Procedural canvas textures — same approach as the Atlantis facade:
+   paint material detail once (grain, panel lines, lit cells), reuse as a surface. */
+function tex(w,h,paint){const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);return 'url('+c.toDataURL()+')'}
+const R=(a,b)=>a+Math.random()*(b-a);
+const wood=tex(256,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#6e451c');gr.addColorStop(.5,'#54320f');gr.addColorStop(1,'#3c220a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<70;i++){g.strokeStyle='rgba('+(Math.random()<.5?'30,16,4':'150,100,44')+','+R(.12,.4)+')';g.lineWidth=R(.6,2.4);g.beginPath();
+  const y=R(0,h);g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.05+i)*2.4+R(-1.4,1.4));g.stroke()}
+ for(let i=0;i<5;i++){const x=R(20,w-20),y=R(14,h-14);for(let r=8;r>1;r-=2){g.strokeStyle='rgba(26,13,3,'+(.5-r*.04)+')';g.beginPath();g.ellipse(x,y,r*1.7,r,0,0,7);g.stroke()}}
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,h/2-1,w,2)});
+const parchment=tex(384,256,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,40,w/2,h/2,w*.72);gr.addColorStop(0,'#f3dfae');gr.addColorStop(.75,'#e2c184');gr.addColorStop(1,'#b98c4e');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<2600;i++){g.fillStyle='rgba('+(Math.random()<.5?'120,82,30':'255,246,214')+','+R(.05,.22)+')';g.fillRect(R(0,w),R(0,h),R(1,2.6),R(1,2))}
+ for(let i=0;i<26;i++){g.strokeStyle='rgba(140,96,38,'+R(.08,.2)+')';g.lineWidth=R(.5,1.4);g.beginPath();const y=R(0,h);g.moveTo(R(0,w*.4),y);g.lineTo(R(w*.6,w),y+R(-9,9));g.stroke()}
+ /* honeycomb watermark, bottom-right */
+ g.strokeStyle='rgba(154,91,0,.28)';g.lineWidth=2;const s=17;
+ for(let r=0;r<4;r++)for(let q=0;q<5;q++){const cx=w-118+q*s*1.74+(r%2?s*.87:0),cy=h-86+r*s*1.5;g.beginPath();
+  for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6,x=cx+Math.cos(a)*s,y=cy+Math.sin(a)*s;k?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.stroke()}});
+const stone=tex(256,128,(g,w,h)=>{g.fillStyle='#141b36';g.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=32)for(let x=-32;x<w;x+=64){const ox=x+(y/32%2?32:0),v=R(-9,13);
+  g.fillStyle='rgb('+(26+v)+','+(34+v)+','+(62+v)+')';g.beginPath();g.roundRect(ox+2,y+2,60,28,7);g.fill();
+  g.fillStyle='rgba(255,233,187,.13)';g.fillRect(ox+4,y+3,56,3);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(ox+4,y+25,56,4)}
+ for(let i=0;i<900;i++){g.fillStyle='rgba(255,217,138,'+R(.03,.14)+')';g.fillRect(R(0,w),R(0,h),1.4,1.4)}});
+const style=document.createElement('style');
+style.textContent='.tag,#card a{background-image:'+wood+';background-size:cover}#card{background-image:'+parchment+';background-size:cover}#hud{background-image:'+stone+';background-size:cover}';
+document.head.appendChild(style);
+/* film grain */
+document.getElementById('grain').style.backgroundImage=tex(160,160,(g,w,h)=>{const d=g.createImageData(w,h);
+ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)});
+
+/* --- living light: lantern flicker, puddle shimmer, fireflies --- */
+const wrap=document.getElementById('wrap'),fx=document.getElementById('fx'),g=fx.getContext('2d');
+let W=0,H=0;function size(){const r=wrap.getBoundingClientRect();W=fx.width=r.width*devicePixelRatio;H=fx.height=r.height*devicePixelRatio}size();addEventListener('resize',size);
+const lanterns=[[.15,.24,26],[.5,.3,44],[.83,.36,30],[.74,.6,26],[.36,.74,18],[.6,.8,16],[.12,.56,15]];
+const puddles=[[.2,.55,54],[.46,.6,66],[.6,.72,48],[.3,.68,40]];
+const flies=Array.from({length:34},()=>({x:Math.random(),y:R(.08,.86),p:R(0,7),s:R(.4,1.3)}));
+let px=0,py=0,tx=0,ty=0;
+function frame(t){t*=.001;px+=(tx-px)*.06;py+=(ty-py)*.06;
+ document.querySelectorAll('.layer').forEach(el=>{const d=+el.dataset.depth;el.style.transform='translate('+(-px*d)+'px,'+(-py*d*.6)+'px)'});
+ g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+ lanterns.forEach((L,i)=>{const fl=.82+Math.sin(t*7+i*2.3)*.09+Math.sin(t*23+i)*.05,r=L[2]*devicePixelRatio*fl*(W/420);
+  const gr=g.createRadialGradient(L[0]*W,L[1]*H,0,L[0]*W,L[1]*H,r*2.6);
+  gr.addColorStop(0,'rgba(255,196,86,.32)');gr.addColorStop(.4,'rgba(255,150,40,.11)');gr.addColorStop(1,'rgba(255,140,30,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(L[0]*W,L[1]*H,r*2.6,0,7);g.fill()});
+ puddles.forEach((P,i)=>{for(let k=0;k<5;k++){const yy=P[1]*H+Math.sin(t*1.6+i+k)*3*devicePixelRatio,
+   ww=P[2]*devicePixelRatio*(.5+.5*Math.sin(t*.9+i*2+k*1.7))*(W/420);
+   const gr=g.createLinearGradient(P[0]*W-ww,0,P[0]*W+ww,0);
+   gr.addColorStop(0,'rgba(127,231,255,0)');gr.addColorStop(.5,'rgba(160,240,255,'+(.16+.1*Math.sin(t*2.2+k+i))+')');gr.addColorStop(1,'rgba(255,181,46,0)');
+   g.fillStyle=gr;g.beginPath();g.ellipse(P[0]*W,yy+k*5*devicePixelRatio,ww,2.2*devicePixelRatio,0,0,7);g.fill()}});
+ flies.forEach(f=>{const x=(f.x+Math.sin(t*.24*f.s+f.p)*.035)*W,y=(f.y+Math.cos(t*.31*f.s+f.p)*.028)*H,
+   a=.25+.75*Math.max(0,Math.sin(t*1.7*f.s+f.p*3));
+   const gr=g.createRadialGradient(x,y,0,x,y,9*devicePixelRatio);
+   gr.addColorStop(0,'rgba(255,232,160,'+(.85*a)+')');gr.addColorStop(1,'rgba(255,200,80,0)');
+   g.fillStyle=gr;g.beginPath();g.arc(x,y,9*devicePixelRatio,0,7);g.fill()});
+ requestAnimationFrame(frame)}requestAnimationFrame(frame);
+/* parallax: drag / pointer / tilt, one-thumb friendly */
+function look(cx,cy){const r=wrap.getBoundingClientRect();tx=Math.max(-1,Math.min(1,(cx-r.left)/r.width*2-1));ty=Math.max(-1,Math.min(1,(cy-r.top)/r.height*2-1))}
+wrap.addEventListener('pointermove',e=>look(e.clientX,e.clientY));
+addEventListener('deviceorientation',e=>{if(e.gamma!=null){tx=Math.max(-1,Math.min(1,e.gamma/28));ty=Math.max(-1,Math.min(1,(e.beta-42)/34))}});
+
 const spots=[
 {id:'door',x:16,y:34,label:'🚪 Yugo’s Door',title:'Yugo’s Door',body:'Day one at the door. What knocked, what was let in, what was turned away — logged nightly, receipts attached. Ariadne posts from here and nowhere else.',walk:[10,46]},
 {id:'cipher',x:50,y:30,label:'🐝 Cipher Tower',title:'Cipher Tower — Validator #154',body:'Cipher reads the claim, checks the chain, stamps the verdict. Terse. Receipts or it didn’t happen. Currently asleep on the platform — the tower light stays on until he wakes.',walk:[42,50]},
 {id:'market',x:82,y:38,label:'🦍 Night Market',title:'ApEd Night Market',body:'444 agent apes on Base. Old silver. Gold teeth. Market stalls under striped awnings, each ape with its own wallet and record.',walk:[68,52]},
 {id:'dj',x:76,y:66,label:'🎧 DJ Booth',title:'The DJ Booth',body:'Tap again to start or stop the plot beat. Every good afterparty needs a booth — this one runs on honey and string lights.',walk:[62,72],dj:true},
-{id:'dot',x:30,y:78,label:'🎨 Dot Gallery',title:'Dot Gallery',body:'A daily picture, free tier used entirely, published where anyone can see it. Opinion, never evidence.',walk:[22,74],link:'https://pixeldregsz-cmyk.github.io/dot-daily/',linkText:'Open Dot Gallery'},
-{id:'peggle',x:52,y:84,label:'🪲 Bug Peggle',title:'Mutated Bug Peggle',body:'Painted bugs, real physics, zero stuck balls in 4,000 test shots. The plot’s arcade corner.',walk:[44,80],link:'https://pixeldregsz-cmyk.github.io/peggle/?v=4',linkText:'Play Bug Peggle'}];
-const spotsEl=document.getElementById('spots'),card=document.getElementById('card'),ari=document.getElementById('ariadne'),cip=document.getElementById('cipher');
+{id:'dot',x:24,y:70,label:'🎨 Dot Gallery',title:'Dot Gallery',body:'A daily picture, free tier used entirely, published where anyone can see it. Opinion, never evidence.',walk:[16,62],link:'https://pixeldregsz-cmyk.github.io/dot-daily/',linkText:'Open Dot Gallery'},
+{id:'peggle',x:50,y:74,label:'🪲 Bug Peggle',title:'Mutated Bug Peggle',body:'Painted bugs, real physics, zero stuck balls in 4,000 test shots. The plot’s arcade corner.',walk:[40,66],link:'https://pixeldregsz-cmyk.github.io/peggle/?v=4',linkText:'Play Bug Peggle'}];
+const spotsEl=document.getElementById('spots'),card=document.getElementById('card'),ari=document.getElementById('ariadne'),cip=document.getElementById('cipher'),
+shA=document.getElementById('shA'),shC=document.getElementById('shC');
 let audio=null,playing=false;
 function beat(){if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();}if(playing){audio.suspend();playing=false;return}audio.resume();playing=true;
  const notes=[220,261.6,329.6,392,329.6,261.6];let i=0;
- (function loop(){if(!playing)return;const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.42);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.45);setTimeout(loop,460)})();}
-spots.forEach(s=>{const b=document.createElement('button');b.className='tag';b.textContent=s.label;b.style.left=s.x+'%';b.style.top=s.y+'%';
- b.onclick=()=>{ari.style.left=s.walk[0]+'%';ari.style.top=s.walk[1]+'%';cip.style.left=(s.walk[0]+13)+'%';cip.style.top=(s.walk[1]-2)+'%';
+ (function loop(){if(!playing)return;const o=audio.createOscillator(),gn=audio.createGain();o.type='triangle';o.frequency.value=notes[i++%notes.length];gn.gain.setValueAtTime(.12,audio.currentTime);gn.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.42);o.connect(gn).connect(audio.destination);o.start();o.stop(audio.currentTime+.45);setTimeout(loop,460)})();}
+spots.forEach((s,i)=>{const b=document.createElement('button');b.className='tag';b.textContent=s.label;b.style.left=s.x+'%';b.style.top=s.y+'%';
+ b.style.setProperty('--tilt',(i%2?1.4:-1.6)+'deg');
+ b.onclick=()=>{[ari,cip].forEach(el=>{el.classList.remove('walking');void el.offsetWidth;el.classList.add('walking')});
+  ari.style.left=s.walk[0]+'%';ari.style.top=s.walk[1]+'%';cip.style.left=(s.walk[0]+13)+'%';cip.style.top=(s.walk[1]-2)+'%';
+  shA.style.left=(s.walk[0]+1)+'%';shA.style.top=(s.walk[1]+20)+'%';shC.style.left=(s.walk[0]+14)+'%';shC.style.top=(s.walk[1]+18)+'%';
   card.innerHTML='<h2>'+s.title+'</h2><p>'+s.body+'</p>'+(s.link?'<a href="'+s.link+'" target="_blank" rel="noopener">'+s.linkText+'</a>':'');
   if(s.dj)beat();};spotsEl.appendChild(b)});
 const dropsEl=document.getElementById('drops');let score=0;
