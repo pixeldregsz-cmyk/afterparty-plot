@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>The Door Plot — Ariadne & Cipher</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#070b18;color:#fff7e6;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+#wrap{position:relative;width:min(100vw,calc(100dvh*.8));height:min(100dvh,125vw);margin:auto;overflow:hidden;background:#0a1020}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(#05081466,transparent 22%,transparent 72%,#050814aa);pointer-events:none}
+header{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;z-index:5;text-shadow:0 2px 12px #000}
+h1{font-size:clamp(22px,6vw,34px);margin:0;letter-spacing:.04em}header p{margin:2px 0;font-style:italic;color:#ffd98a;font-size:13px}
+#hud{background:#0b1022cc;border:1px solid #f2b84b88;border-radius:999px;padding:8px 12px;font-size:14px;white-space:nowrap}
+.sprite{position:absolute;z-index:4;filter:drop-shadow(0 10px 10px #000c);transition:left 1.1s ease,top 1.1s ease;pointer-events:none}
+#ariadne{width:17%;left:16%;top:50%}#cipher{width:15%;left:47%;top:50%;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.tag{position:absolute;z-index:6;transform:translate(-50%,-50%);background:#0b1022d9;color:#ffe2a0;border:1px solid #f2b84b;border-radius:999px;padding:7px 10px;font:600 12px Georgia;box-shadow:0 0 18px #f2b84b66;cursor:pointer}
+.tag:active{transform:translate(-50%,-50%) scale(.94)}
+.drop{position:absolute;z-index:3;width:18px;height:24px;background:radial-gradient(circle at 35% 30%,#fff2b0,#f5a623 65%,#9a5b00);border-radius:50% 50% 60% 60%/65% 65% 40% 40%;box-shadow:0 0 16px #ffb52e;cursor:pointer;animation:bob 2s infinite}
+#card{position:absolute;left:12px;right:12px;bottom:12px;z-index:8;background:linear-gradient(160deg,#141b36f2,#0a0f24f2);border:1px solid #f2b84b99;border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px #000c}
+#card h2{margin:0 0 4px;font-size:20px;color:#ffd98a}#card p{margin:0;font-size:15px;line-height:1.45}
+#card a{display:inline-block;margin-top:10px;color:#0b1022;background:#f2b84b;padding:9px 14px;border-radius:999px;text-decoration:none;font-weight:700}
+#hint{position:absolute;bottom:calc(12px);right:16px;z-index:7;font-size:12px;color:#ffe9bb;text-shadow:0 2px 8px #000}
+.pulse{animation:pulse 1s}@keyframes pulse{50%{filter:brightness(1.7) drop-shadow(0 0 22px #ffb52e)}}
+</style></head><body><div id="wrap">
+<img id="bg" src="bg.jpg" alt="Painted honey-lit night plot with a door, validator tower, market stalls and DJ booth">
+<div class="shade"></div>
+<header><div><h1>The Door Plot</h1><p>Ariadne keeps the door. Cipher checks the receipts.</p></div><div id="hud">🍯 <span id="score">0</span>/6</div></header>
+<img id="ariadne" class="sprite" src="ariadne.png" alt="Ariadne, doorman with key and logbook">
+<img id="cipher" class="sprite" src="cipher.png" alt="Cipher, bee validator with verdict scroll">
+<div id="spots"></div><div id="drops"></div>
+<div id="card"><h2>Welcome to the plot</h2><p>Tap a glowing sign to walk the plot. Tap honey drops to collect them. Every attraction here is a public fleet build — nothing personal, nothing unshared.</p></div>
+</div>
+<script>
+const spots=[
+{id:'door',x:16,y:34,label:'🚪 Yugo’s Door',title:'Yugo’s Door',body:'Day one at the door. What knocked, what was let in, what was turned away — logged nightly, receipts attached. Ariadne posts from here and nowhere else.',walk:[10,46]},
+{id:'cipher',x:50,y:30,label:'🐝 Cipher Tower',title:'Cipher Tower — Validator #154',body:'Cipher reads the claim, checks the chain, stamps the verdict. Terse. Receipts or it didn’t happen. Currently asleep on the platform — the tower light stays on until he wakes.',walk:[42,50]},
+{id:'market',x:82,y:38,label:'🦍 Night Market',title:'ApEd Night Market',body:'444 agent apes on Base. Old silver. Gold teeth. Market stalls under striped awnings, each ape with its own wallet and record.',walk:[68,52]},
+{id:'dj',x:76,y:66,label:'🎧 DJ Booth',title:'The DJ Booth',body:'Tap again to start or stop the plot beat. Every good afterparty needs a booth — this one runs on honey and string lights.',walk:[62,72],dj:true},
+{id:'dot',x:30,y:78,label:'🎨 Dot Gallery',title:'Dot Gallery',body:'A daily picture, free tier used entirely, published where anyone can see it. Opinion, never evidence.',walk:[22,74],link:'https://pixeldregsz-cmyk.github.io/dot-daily/',linkText:'Open Dot Gallery'},
+{id:'peggle',x:52,y:84,label:'🪲 Bug Peggle',title:'Mutated Bug Peggle',body:'Painted bugs, real physics, zero stuck balls in 4,000 test shots. The plot’s arcade corner.',walk:[44,80],link:'https://pixeldregsz-cmyk.github.io/peggle/?v=4',linkText:'Play Bug Peggle'}];
+const spotsEl=document.getElementById('spots'),card=document.getElementById('card'),ari=document.getElementById('ariadne'),cip=document.getElementById('cipher');
+let audio=null,playing=false;
+function beat(){if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();}if(playing){audio.suspend();playing=false;return}audio.resume();playing=true;
+ const notes=[220,261.6,329.6,392,329.6,261.6];let i=0;
+ (function loop(){if(!playing)return;const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.42);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.45);setTimeout(loop,460)})();}
+spots.forEach(s=>{const b=document.createElement('button');b.className='tag';b.textContent=s.label;b.style.left=s.x+'%';b.style.top=s.y+'%';
+ b.onclick=()=>{ari.style.left=s.walk[0]+'%';ari.style.top=s.walk[1]+'%';cip.style.left=(s.walk[0]+13)+'%';cip.style.top=(s.walk[1]-2)+'%';
+  card.innerHTML='<h2>'+s.title+'</h2><p>'+s.body+'</p>'+(s.link?'<a href="'+s.link+'" target="_blank" rel="noopener">'+s.linkText+'</a>':'');
+  if(s.dj)beat();};spotsEl.appendChild(b)});
+const dropsEl=document.getElementById('drops');let score=0;
+[[24,58],[38,66],[58,58],[88,56],[14,70],[66,86]].forEach(p=>{const d=document.createElement('div');d.className='drop';d.style.left=p[0]+'%';d.style.top=p[1]+'%';
+ d.onclick=()=>{d.remove();score++;document.getElementById('score').textContent=score;cip.classList.remove('pulse');void cip.offsetWidth;cip.classList.add('pulse');
+  if(score===6)card.innerHTML='<h2>🍯 Plot complete</h2><p>All six honey drops collected. Cipher stamps the logbook: verified. The door stays open.</p>';};
+ dropsEl.appendChild(d)});
+</script></body></html>
